@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: EllipsiaLePoulet <ellipsia@ekaii.fr>
+Date: Sun, 1 Feb 2026 20:44:55 +0100
+Subject: [PATCH] Add distinct activation range for copper golems
+
+
+diff --git a/io/papermc/paper/entity/activation/ActivationRange.java b/io/papermc/paper/entity/activation/ActivationRange.java
+index f2048c45999b546836b37737afa348050a330913..0ed97509798907d727208953c0954e5a97a1646b 100644
+--- a/io/papermc/paper/entity/activation/ActivationRange.java
++++ b/io/papermc/paper/entity/activation/ActivationRange.java
+@@ -105,6 +105,7 @@ public final class ActivationRange {
+     public static boolean initializeEntityActivationState(final Entity entity, final SpigotWorldConfig config) {
+         return (entity.activationType == ActivationType.MISC && config.miscActivationRange <= 0)
+             || (entity.activationType == ActivationType.RAIDER && config.raiderActivationRange <= 0)
++            || (entity.activationType == ActivationType.COPPER_GOLEM && config.copperGolemActivationRange <= 0) // LuminEkaii - distinct activation range for copper golems
+             || (entity.activationType == ActivationType.ANIMAL && config.animalActivationRange <= 0)
+             || (entity.activationType == ActivationType.MONSTER && config.monsterActivationRange <= 0)
+             || (entity.activationType == ActivationType.VILLAGER && config.villagerActivationRange <= 0)
+@@ -137,6 +138,7 @@ public final class ActivationRange {
+         final int miscActivationRange = world.spigotConfig.miscActivationRange;
+         final int raiderActivationRange = world.spigotConfig.raiderActivationRange;
+         final int animalActivationRange = world.spigotConfig.animalActivationRange;
++        final int copperGolemActivationRange = world.spigotConfig.copperGolemActivationRange; // LuminEkaii - distinct activation range for copper golems
+         final int monsterActivationRange = world.spigotConfig.monsterActivationRange;
+         final int waterActivationRange = world.spigotConfig.waterActivationRange;
+         final int flyingActivationRange = world.spigotConfig.flyingMonsterActivationRange;
+@@ -166,6 +168,7 @@ public final class ActivationRange {
+             final AABB[] bbByType = new AABB[ActivationType.values().length]; // Folia - threaded regions
+             bbByType[ActivationType.MISC.ordinal()] = player.getBoundingBox().inflate(miscActivationRange, worldHeight, miscActivationRange); // Folia - threaded regions
+             bbByType[ActivationType.RAIDER.ordinal()] = player.getBoundingBox().inflate(raiderActivationRange, worldHeight, raiderActivationRange); // Folia - threaded regions
++            bbByType[ActivationType.COPPER_GOLEM.ordinal()] = player.getBoundingBox().inflate(copperGolemActivationRange, worldHeight, copperGolemActivationRange); // LuminEkaii - distinct activation range for copper golems
+             bbByType[ActivationType.ANIMAL.ordinal()] = player.getBoundingBox().inflate(animalActivationRange, worldHeight, animalActivationRange); // Folia - threaded regions
+             bbByType[ActivationType.MONSTER.ordinal()] = player.getBoundingBox().inflate(monsterActivationRange, worldHeight, monsterActivationRange); // Folia - threaded regions
+             bbByType[ActivationType.WATER.ordinal()] = player.getBoundingBox().inflate(waterActivationRange, worldHeight, waterActivationRange); // Folia - threaded regions

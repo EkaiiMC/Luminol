@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: EllipsiaLePoulet <ellipsia@ekaii.fr>
+Date: Sun, 1 Feb 2026 20:44:55 +0100
+Subject: [PATCH] Add distinct activation range for copper golems
+
+
+diff --git a/src/main/java/io/papermc/paper/entity/activation/ActivationType.java b/src/main/java/io/papermc/paper/entity/activation/ActivationType.java
+index d5850007660319e636e5f40013df16fcecc8e960..c449b3f6ef735cd031cef31be5fd547a1f921716 100644
+--- a/src/main/java/io/papermc/paper/entity/activation/ActivationType.java
++++ b/src/main/java/io/papermc/paper/entity/activation/ActivationType.java
+@@ -5,6 +5,7 @@ import net.minecraft.world.entity.PathfinderMob;
+ import net.minecraft.world.entity.ambient.AmbientCreature;
+ import net.minecraft.world.entity.animal.AgeableWaterCreature;
+ import net.minecraft.world.entity.animal.fish.WaterAnimal;
++import net.minecraft.world.entity.animal.golem.CopperGolem;
+ import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
+ import net.minecraft.world.entity.monster.Enemy;
+ import net.minecraft.world.entity.monster.Ghast;
+@@ -15,6 +16,7 @@ import net.minecraft.world.phys.AABB;
+ 
+ public enum ActivationType {
+     WATER,
++    COPPER_GOLEM, // LuminEkaii - distinct activation range for copper golems
+     FLYING_MONSTER,
+     VILLAGER,
+     MONSTER,
+@@ -33,6 +35,8 @@ public enum ActivationType {
+     public static ActivationType activationTypeFor(final Entity entity) {
+         if (entity instanceof WaterAnimal || entity instanceof AgeableWaterCreature || entity instanceof AbstractNautilus) {
+             return ActivationType.WATER;
++        } else if (entity instanceof CopperGolem) { // LuminEkaii - distinct activation range for copper golems
++            return ActivationType.COPPER_GOLEM;
+         } else if (entity instanceof Villager) {
+             return ActivationType.VILLAGER;
+         } else if (entity instanceof Ghast || entity instanceof Phantom) { // TODO: some kind of better distinction here?
+diff --git a/src/main/java/org/spigotmc/SpigotWorldConfig.java b/src/main/java/org/spigotmc/SpigotWorldConfig.java
+index db90ec10300a0541162d456566479299a7eec3a4..52b2e8040a227e3b48b5b1982865333aeca1f146 100644
+--- a/src/main/java/org/spigotmc/SpigotWorldConfig.java
++++ b/src/main/java/org/spigotmc/SpigotWorldConfig.java
+@@ -185,6 +185,7 @@ public class SpigotWorldConfig {
+     }
+ 
+     public int animalActivationRange = 32;
++    public int copperGolemActivationRange = 32; // LuminEkaii - distinct activation range for copper golems
+     public int monsterActivationRange = 32;
+     public int raiderActivationRange = 64;
+     public int miscActivationRange = 16;
+@@ -212,6 +213,7 @@ public class SpigotWorldConfig {
+     private void activationRange() {
+         boolean hasAnimalsConfig = config.getInt("entity-activation-range.animals", this.animalActivationRange) != this.animalActivationRange; // Paper
+         this.animalActivationRange = this.getInt("entity-activation-range.animals", this.animalActivationRange);
++        this.copperGolemActivationRange = this.getInt("entity-activation-range.copper-golem", this.copperGolemActivationRange); // LuminEkaii - distinct activation range for copper golems
+         this.monsterActivationRange = this.getInt("entity-activation-range.monsters", this.monsterActivationRange);
+         this.raiderActivationRange = this.getInt("entity-activation-range.raiders", this.raiderActivationRange);
+         this.miscActivationRange = this.getInt("entity-activation-range.misc", this.miscActivationRange);
